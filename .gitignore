@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+*.secrets
+# Gregale's local link state
+.gregale/

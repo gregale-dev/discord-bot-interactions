@@ -1,0 +1,14 @@
+{
+  "name": "discord-bot-interactions",
+  "version": "1.0.0",
+  "description": "Discord slash-command bot on an Interactions Endpoint URL, with no always-on server. Scales to zero on Gregale.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "register": "node scripts/register-commands.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

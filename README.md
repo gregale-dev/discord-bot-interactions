@@ -107,6 +107,8 @@ idle interactions endpoint, is
   a Telegram bot on webhooks, in Python with FastAPI.
 - [slack-bolt-http](https://github.com/gregale-dev/slack-bolt-http): a Slack
   app built with Bolt in HTTP mode.
+- [whatsapp-cloud-api-webhook](https://github.com/gregale-dev/whatsapp-cloud-api-webhook):
+  a WhatsApp bot on Meta's Cloud API, in Python with FastAPI.
 
 ## Using a coding agent
 

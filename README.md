@@ -102,6 +102,11 @@ plan's size, and sent it interactions signed with our own key pair:
   161 ms, far inside Discord's 3 seconds.
 - **Booting without a snapshot**, as after a configuration change: first
   byte at 1.3 seconds, still inside the 3 seconds.
+- **Replays**, tested on 2026-12-05 with the timestamp check: a correctly
+  signed `PING` timestamped 10 minutes earlier or later got `401`, and one
+  signed a minute earlier got `PONG`. After 13 minutes idle, a fresh `PING`
+  woke the app from its snapshot and got `PONG`, so the restored instance's
+  clock, which the check depends on, was right.
 
 The walkthrough, with how Cloudflare Workers, Render and Fly.io handle an
 idle interactions endpoint, is

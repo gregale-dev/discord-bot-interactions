@@ -71,6 +71,29 @@ test('rejects a request signed with another key', async () => {
   assert.equal(res.status, 401);
 });
 
+test('rejects a correctly signed request from more than 5 minutes ago', async () => {
+  const old = String(Math.floor(Date.now() / 1000) - 600);
+  const res = await post({ type: 1 }, { timestamp: old });
+  assert.equal(res.status, 401);
+});
+
+test('rejects a correctly signed request timestamped in the future', async () => {
+  const later = String(Math.floor(Date.now() / 1000) + 600);
+  const res = await post({ type: 1 }, { timestamp: later });
+  assert.equal(res.status, 401);
+});
+
+test('rejects a correctly signed request with a timestamp that is not a number', async () => {
+  const res = await post({ type: 1 }, { timestamp: 'yesterday' });
+  assert.equal(res.status, 401);
+});
+
+test('accepts a request signed a minute ago', async () => {
+  const recent = String(Math.floor(Date.now() / 1000) - 60);
+  const res = await post({ type: 1 }, { timestamp: recent });
+  assert.equal(res.status, 200);
+});
+
 test('rejects a request without signature headers', async () => {
   const res = await fetch(`${base}/interactions`, { method: 'POST', body: '{"type":1}' });
   assert.equal(res.status, 401);

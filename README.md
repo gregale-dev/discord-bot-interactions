@@ -10,6 +10,9 @@ zero and still answer within Discord's 3 seconds.
 - **Does what Discord requires of an endpoint:** rejects any request whose
   signature doesn't match with `401`, answers `PING` with `PONG`, and
   replies to `/ping` with `pong`.
+- **Refuses replays:** a correctly signed request whose timestamp is more
+  than 5 minutes from the server's clock also gets `401`, so a captured
+  request can't be sent again later.
 - **`npm test`** signs interactions with a key pair it makes itself, so it
   needs no Discord account.
 
@@ -63,7 +66,10 @@ before the request reaches your code.
    DISCORD_APPLICATION_ID=<application id> DISCORD_BOT_TOKEN=<bot token> npm run register
    ```
 
-3. Install the app in a server and run `/ping`.
+3. On the app's **Installation** page, under **Default Install Settings**,
+   give **Guild Install** only the `applications.commands` scope. Slash
+   commands don't need a bot user in the server, so there are no bot
+   permissions to grant. Then install the app in a server and run `/ping`.
 
 To add a command, add it to `commands` in `server.js` and to the list in
 `scripts/register-commands.mjs`, deploy, and run `npm run register` again.
@@ -96,6 +102,11 @@ plan's size, and sent it interactions signed with our own key pair:
   161 ms, far inside Discord's 3 seconds.
 - **Booting without a snapshot**, as after a configuration change: first
   byte at 1.3 seconds, still inside the 3 seconds.
+- **Replays**, tested on 2026-12-05 with the timestamp check: a correctly
+  signed `PING` timestamped 10 minutes earlier or later got `401`, and one
+  signed a minute earlier got `PONG`. After 13 minutes idle, a fresh `PING`
+  woke the app from its snapshot and got `PONG`, so the restored instance's
+  clock, which the check depends on, was right.
 
 The walkthrough, with how Cloudflare Workers, Render and Fly.io handle an
 idle interactions endpoint, is

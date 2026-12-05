@@ -20,10 +20,17 @@ const publicKey = createPublicKey({
 
 // Discord signs the timestamp followed by the raw body. A request that fails
 // this check must get 401; Discord sends some invalid ones on purpose.
+// The timestamp is in Unix seconds. The signature stops anyone changing it,
+// so refusing one more than 5 minutes from this server's clock stops a
+// captured request from being replayed later.
+const MAX_AGE_SECONDS = 300;
+
 function signed(req, body) {
   const signature = req.headers['x-signature-ed25519'];
   const timestamp = req.headers['x-signature-timestamp'];
   if (!signature || !timestamp) return false;
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > MAX_AGE_SECONDS) return false;
   try {
     const message = Buffer.concat([Buffer.from(timestamp), body]);
     return verify(null, message, publicKey, Buffer.from(signature, 'hex'));
